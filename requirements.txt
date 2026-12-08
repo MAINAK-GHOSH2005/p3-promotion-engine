@@ -1,3 +1,6 @@
 pytest
 hypothesis
 psycopg[binary]
+fastapi
+uvicorn
+httpx
