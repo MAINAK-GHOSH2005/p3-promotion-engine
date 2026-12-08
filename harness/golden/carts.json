@@ -1,0 +1,1569 @@
+[
+  {
+    "name": "pdf_shirts_cap_greedy_trap",
+    "lines": [
+      {
+        "sku": "shirt",
+        "category": "tops",
+        "price": 2000
+      },
+      {
+        "sku": "shirt",
+        "category": "tops",
+        "price": 2000
+      },
+      {
+        "sku": "cap",
+        "category": "acc",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "X",
+        "type": "buy_x_get_y",
+        "priority": 5,
+        "buy": {
+          "scope": {
+            "sku": "shirt"
+          },
+          "qty": 2
+        },
+        "get": {
+          "scope": {
+            "sku": "cap"
+          },
+          "qty": 1
+        }
+      },
+      {
+        "id": "Y",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "shirt"
+        },
+        "percent": 40
+      }
+    ],
+    "expected_total": 3400,
+    "expected_applied": [
+      "Y"
+    ],
+    "expected_rejected": {
+      "X": "unit_conflict:Y"
+    },
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "shirts_cap_with_cap_discount",
+    "lines": [
+      {
+        "sku": "shirt",
+        "category": "tops",
+        "price": 2000
+      },
+      {
+        "sku": "shirt",
+        "category": "tops",
+        "price": 2000
+      },
+      {
+        "sku": "cap",
+        "category": "acc",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "X",
+        "type": "buy_x_get_y",
+        "priority": 5,
+        "buy": {
+          "scope": {
+            "sku": "shirt"
+          },
+          "qty": 2
+        },
+        "get": {
+          "scope": {
+            "sku": "cap"
+          },
+          "qty": 1
+        }
+      },
+      {
+        "id": "Y",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "shirt"
+        },
+        "percent": 40
+      },
+      {
+        "id": "Z",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "category": "acc"
+        },
+        "percent": 10
+      }
+    ],
+    "expected_total": 3300,
+    "expected_applied": [
+      "Y",
+      "Z"
+    ],
+    "expected_rejected": {
+      "X": "unit_conflict:Y"
+    },
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "exclusive_group",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "P",
+        "type": "percent_off",
+        "priority": 5,
+        "group": "g1",
+        "scope": {
+          "category": "c"
+        },
+        "percent": 10
+      },
+      {
+        "id": "Q",
+        "type": "percent_off",
+        "priority": 5,
+        "group": "g1",
+        "scope": {
+          "category": "c"
+        },
+        "percent": 15
+      }
+    ],
+    "expected_total": 850,
+    "expected_applied": [
+      "Q"
+    ],
+    "expected_rejected": {
+      "P": "exclusive_with:Q"
+    },
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "tie_break_priority",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "z",
+        "type": "fixed_off",
+        "priority": 10,
+        "scope": {
+          "sku": "a"
+        },
+        "amount": 100
+      },
+      {
+        "id": "a",
+        "type": "fixed_off",
+        "priority": 1,
+        "scope": {
+          "sku": "a"
+        },
+        "amount": 100
+      }
+    ],
+    "expected_total": 900,
+    "expected_applied": [
+      "z"
+    ],
+    "expected_rejected": {
+      "a": "unit_conflict:z"
+    },
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "tie_break_rule_id",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "b",
+        "type": "fixed_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "amount": 100
+      },
+      {
+        "id": "a",
+        "type": "fixed_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "amount": 100
+      }
+    ],
+    "expected_total": 900,
+    "expected_applied": [
+      "a"
+    ],
+    "expected_rejected": {
+      "b": "unit_conflict:a"
+    },
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "exact_spread_threshold",
+    "lines": [
+      {
+        "sku": "s",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "s",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "s",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "T",
+        "type": "order_threshold",
+        "priority": 5,
+        "min_subtotal": 2000,
+        "amount": 1000
+      }
+    ],
+    "expected_total": 2000,
+    "expected_applied": [
+      "T"
+    ],
+    "expected_line_finals": [
+      667,
+      667,
+      666
+    ],
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "bundle_split",
+    "lines": [
+      {
+        "sku": "shirt",
+        "category": "tops",
+        "price": 2000
+      },
+      {
+        "sku": "pants",
+        "category": "bottoms",
+        "price": 3000
+      }
+    ],
+    "rules": [
+      {
+        "id": "B",
+        "type": "bundle",
+        "priority": 5,
+        "skus": [
+          "shirt",
+          "pants"
+        ],
+        "price": 4000
+      }
+    ],
+    "expected_total": 4000,
+    "expected_applied": [
+      "B"
+    ],
+    "expected_line_finals": [
+      1600,
+      2400
+    ],
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "buy_x_cheapest_free",
+    "lines": [
+      {
+        "sku": "A",
+        "category": "x",
+        "price": 1500
+      },
+      {
+        "sku": "B",
+        "category": "x",
+        "price": 800
+      },
+      {
+        "sku": "C",
+        "category": "x",
+        "price": 500
+      }
+    ],
+    "rules": [
+      {
+        "id": "R",
+        "type": "buy_x_get_y",
+        "priority": 5,
+        "buy": {
+          "scope": {
+            "sku": "A"
+          },
+          "qty": 1
+        },
+        "get": {
+          "scope": {
+            "category": "x"
+          },
+          "qty": 1
+        }
+      }
+    ],
+    "expected_total": 2300,
+    "expected_applied": [
+      "R"
+    ],
+    "expected_line_finals": [
+      1500,
+      800,
+      0
+    ],
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "threshold_not_met",
+    "lines": [
+      {
+        "sku": "s",
+        "category": "c",
+        "price": 1500
+      }
+    ],
+    "rules": [
+      {
+        "id": "T",
+        "type": "order_threshold",
+        "priority": 5,
+        "min_subtotal": 2000,
+        "amount": 300
+      }
+    ],
+    "expected_total": 1500,
+    "expected_applied": [],
+    "expected_rejected": {
+      "T": "not_applicable"
+    },
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "nth_visit_hit",
+    "lines": [
+      {
+        "sku": "s",
+        "category": "c",
+        "price": 4000
+      }
+    ],
+    "visit_count": 3,
+    "rules": [
+      {
+        "id": "N",
+        "type": "nth_visit",
+        "priority": 5,
+        "visit": 3,
+        "percent": 10
+      }
+    ],
+    "expected_total": 3600,
+    "expected_applied": [
+      "N"
+    ],
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "nth_visit_miss",
+    "lines": [
+      {
+        "sku": "s",
+        "category": "c",
+        "price": 4000
+      }
+    ],
+    "visit_count": 2,
+    "rules": [
+      {
+        "id": "N",
+        "type": "nth_visit",
+        "priority": 5,
+        "visit": 3,
+        "percent": 10
+      }
+    ],
+    "expected_total": 4000,
+    "expected_applied": [],
+    "expected_rejected": {
+      "N": "not_applicable"
+    },
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "customer_limit_blocked",
+    "lines": [
+      {
+        "sku": "s",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "blocked": [
+      "L"
+    ],
+    "rules": [
+      {
+        "id": "L",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "s"
+        },
+        "percent": 10
+      }
+    ],
+    "expected_total": 1000,
+    "expected_applied": [],
+    "expected_rejected": {
+      "L": "customer_limit_reached"
+    },
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "fixed_off_capped_at_price",
+    "lines": [
+      {
+        "sku": "s",
+        "category": "c",
+        "price": 1500
+      }
+    ],
+    "rules": [
+      {
+        "id": "F",
+        "type": "fixed_off",
+        "priority": 5,
+        "scope": {
+          "sku": "s"
+        },
+        "amount": 2000
+      }
+    ],
+    "expected_total": 0,
+    "expected_applied": [
+      "F"
+    ],
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "disjoint_rules_both_apply",
+    "lines": [
+      {
+        "sku": "shirt",
+        "category": "tops",
+        "price": 2000
+      },
+      {
+        "sku": "shirt",
+        "category": "tops",
+        "price": 2000
+      },
+      {
+        "sku": "cap",
+        "category": "acc",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "P",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "category": "tops"
+        },
+        "percent": 10
+      },
+      {
+        "id": "F",
+        "type": "fixed_off",
+        "priority": 5,
+        "scope": {
+          "sku": "cap"
+        },
+        "amount": 300
+      }
+    ],
+    "expected_total": 4300,
+    "expected_applied": [
+      "F",
+      "P"
+    ],
+    "hand_working": "Hand-worked in the first batch; see design notes."
+  },
+  {
+    "name": "rounding_percent_floor",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 333
+      }
+    ],
+    "rules": [
+      {
+        "id": "P",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "percent": 10
+      }
+    ],
+    "expected_total": 300,
+    "expected_applied": [
+      "P"
+    ],
+    "expected_line_finals": [
+      300
+    ],
+    "hand_working": "333 x 10% = 33.3, floored to 33. 333 - 33 = 300."
+  },
+  {
+    "name": "threshold_exact_boundary",
+    "lines": [
+      {
+        "sku": "s",
+        "category": "c",
+        "price": 2000
+      }
+    ],
+    "rules": [
+      {
+        "id": "T",
+        "type": "order_threshold",
+        "priority": 5,
+        "min_subtotal": 2000,
+        "amount": 200
+      }
+    ],
+    "expected_total": 1800,
+    "expected_applied": [
+      "T"
+    ],
+    "hand_working": "Subtotal 2000 meets the minimum 2000 exactly, so the rule applies. 2000 - 200 = 1800."
+  },
+  {
+    "name": "threshold_one_below",
+    "lines": [
+      {
+        "sku": "s",
+        "category": "c",
+        "price": 1999
+      }
+    ],
+    "rules": [
+      {
+        "id": "T",
+        "type": "order_threshold",
+        "priority": 5,
+        "min_subtotal": 2000,
+        "amount": 200
+      }
+    ],
+    "expected_total": 1999,
+    "expected_applied": [],
+    "expected_rejected": {
+      "T": "not_applicable"
+    },
+    "hand_working": "Subtotal 1999 is below 2000, so the rule does not apply. Total stays 1999."
+  },
+  {
+    "name": "fixed_off_each_unit",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 500
+      },
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 700
+      }
+    ],
+    "rules": [
+      {
+        "id": "F",
+        "type": "fixed_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "amount": 300
+      }
+    ],
+    "expected_total": 600,
+    "expected_applied": [
+      "F"
+    ],
+    "expected_line_finals": [
+      200,
+      400
+    ],
+    "hand_working": "Fixed 300 per unit. Line 1: 500-300=200. Line 2: 700-300=400. Total 600."
+  },
+  {
+    "name": "fixed_off_capped_per_unit",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 200
+      },
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 900
+      }
+    ],
+    "rules": [
+      {
+        "id": "F",
+        "type": "fixed_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "amount": 500
+      }
+    ],
+    "expected_total": 400,
+    "expected_applied": [
+      "F"
+    ],
+    "expected_line_finals": [
+      0,
+      400
+    ],
+    "hand_working": "Line 1 is 200, so the discount is capped at 200 (final 0). Line 2 gets the full 500 (final 400). Total 400."
+  },
+  {
+    "name": "buy_x_not_enough_triggers",
+    "lines": [
+      {
+        "sku": "shirt",
+        "category": "tops",
+        "price": 2000
+      },
+      {
+        "sku": "cap",
+        "category": "acc",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "X",
+        "type": "buy_x_get_y",
+        "priority": 5,
+        "buy": {
+          "scope": {
+            "sku": "shirt"
+          },
+          "qty": 2
+        },
+        "get": {
+          "scope": {
+            "sku": "cap"
+          },
+          "qty": 1
+        }
+      }
+    ],
+    "expected_total": 3000,
+    "expected_applied": [],
+    "expected_rejected": {
+      "X": "not_applicable"
+    },
+    "hand_working": "Rule needs 2 shirts, cart has 1. Rule does not apply. 2000 + 1000 = 3000."
+  },
+  {
+    "name": "buy_x_free_item_tie_on_price",
+    "lines": [
+      {
+        "sku": "A",
+        "category": "x",
+        "price": 1000
+      },
+      {
+        "sku": "B",
+        "category": "x",
+        "price": 500
+      },
+      {
+        "sku": "C",
+        "category": "x",
+        "price": 500
+      }
+    ],
+    "rules": [
+      {
+        "id": "R",
+        "type": "buy_x_get_y",
+        "priority": 5,
+        "buy": {
+          "scope": {
+            "sku": "A"
+          },
+          "qty": 1
+        },
+        "get": {
+          "scope": {
+            "category": "x"
+          },
+          "qty": 1
+        }
+      }
+    ],
+    "expected_total": 1500,
+    "expected_applied": [
+      "R"
+    ],
+    "expected_line_finals": [
+      1000,
+      0,
+      500
+    ],
+    "hand_working": "Buy 1 A. Free item from other x lines: B and C both cost 500. Tie goes to the lower line index, so B is free. Subtotal 2000 - 500 = 1500."
+  },
+  {
+    "name": "bundle_missing_item",
+    "lines": [
+      {
+        "sku": "shirt",
+        "category": "tops",
+        "price": 2000
+      },
+      {
+        "sku": "cap",
+        "category": "acc",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "B",
+        "type": "bundle",
+        "priority": 5,
+        "skus": [
+          "shirt",
+          "pants"
+        ],
+        "price": 2500
+      }
+    ],
+    "expected_total": 3000,
+    "expected_applied": [],
+    "expected_rejected": {
+      "B": "not_applicable"
+    },
+    "hand_working": "Bundle needs a pants line, cart has none. Rule does not apply. 2000 + 1000 = 3000."
+  },
+  {
+    "name": "bundle_no_saving",
+    "lines": [
+      {
+        "sku": "shirt",
+        "category": "tops",
+        "price": 2000
+      },
+      {
+        "sku": "pants",
+        "category": "bottoms",
+        "price": 3000
+      }
+    ],
+    "rules": [
+      {
+        "id": "B",
+        "type": "bundle",
+        "priority": 5,
+        "skus": [
+          "shirt",
+          "pants"
+        ],
+        "price": 5000
+      }
+    ],
+    "expected_total": 5000,
+    "expected_applied": [],
+    "expected_rejected": {
+      "B": "not_applicable"
+    },
+    "hand_working": "Items cost 2000 + 3000 = 5000. Bundle price is also 5000, so saving is 0. Rule does not apply."
+  },
+  {
+    "name": "bundle_three_way_exact",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 2000
+      },
+      {
+        "sku": "b",
+        "category": "c",
+        "price": 3000
+      },
+      {
+        "sku": "c",
+        "category": "c",
+        "price": 5000
+      }
+    ],
+    "rules": [
+      {
+        "id": "B",
+        "type": "bundle",
+        "priority": 5,
+        "skus": [
+          "a",
+          "b",
+          "c"
+        ],
+        "price": 9000
+      }
+    ],
+    "expected_total": 9000,
+    "expected_applied": [
+      "B"
+    ],
+    "expected_line_finals": [
+      1800,
+      2700,
+      4500
+    ],
+    "hand_working": "Items sum to 10000, bundle is 9000, saving 1000. Split by price: 1000 x 2000/10000 = 200, 300, 500 exactly. Finals 1800, 2700, 4500."
+  },
+  {
+    "name": "bundle_uneven_spread",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 100
+      },
+      {
+        "sku": "b",
+        "category": "c",
+        "price": 100
+      },
+      {
+        "sku": "c",
+        "category": "c",
+        "price": 100
+      }
+    ],
+    "rules": [
+      {
+        "id": "B",
+        "type": "bundle",
+        "priority": 5,
+        "skus": [
+          "a",
+          "b",
+          "c"
+        ],
+        "price": 250
+      }
+    ],
+    "expected_total": 250,
+    "expected_applied": [
+      "B"
+    ],
+    "expected_line_finals": [
+      84,
+      83,
+      83
+    ],
+    "hand_working": "Items sum to 300, bundle 250, saving 50. Each line gets 50/3 = 16.67. Largest remainder: 16,16,16 leaves 2 units, which go to the last two lines. Shares 16,17,17. Finals 84,83,83."
+  },
+  {
+    "name": "threshold_beats_item_rule",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "b",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "P",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "percent": 10
+      },
+      {
+        "id": "T",
+        "type": "order_threshold",
+        "priority": 5,
+        "min_subtotal": 1000,
+        "amount": 300
+      }
+    ],
+    "expected_total": 1700,
+    "expected_applied": [
+      "T"
+    ],
+    "expected_rejected": {
+      "P": "unit_conflict:T"
+    },
+    "hand_working": "P alone saves 100 on line a. T saves 300 on the whole cart. Both use line a, so only one can apply. T saves more. 2000 - 300 = 1700."
+  },
+  {
+    "name": "nth_visit_beats_item_rule",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "visit_count": 2,
+    "rules": [
+      {
+        "id": "N",
+        "type": "nth_visit",
+        "priority": 5,
+        "visit": 2,
+        "percent": 50
+      },
+      {
+        "id": "P",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "percent": 10
+      }
+    ],
+    "expected_total": 500,
+    "expected_applied": [
+      "N"
+    ],
+    "expected_rejected": {
+      "P": "unit_conflict:N"
+    },
+    "hand_working": "Visit 2 matches, so N saves 50% of 1000 = 500. P would save 100 on the same line. N wins. 1000 - 500 = 500."
+  },
+  {
+    "name": "exclusive_group_three_way",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "P",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "category": "c"
+        },
+        "percent": 10,
+        "group": "g"
+      },
+      {
+        "id": "Q",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "category": "c"
+        },
+        "percent": 20,
+        "group": "g"
+      },
+      {
+        "id": "R",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "category": "c"
+        },
+        "percent": 15,
+        "group": "g"
+      }
+    ],
+    "expected_total": 800,
+    "expected_applied": [
+      "Q"
+    ],
+    "expected_rejected": {
+      "P": "exclusive_with:Q",
+      "R": "exclusive_with:Q"
+    },
+    "hand_working": "All three are in group g, so only one can apply. Savings: P 100, Q 200, R 150. Q is best. 1000 - 200 = 800."
+  },
+  {
+    "name": "exclusive_group_plus_free_rule",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "b",
+        "category": "d",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "P",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "category": "c"
+        },
+        "percent": 10,
+        "group": "g"
+      },
+      {
+        "id": "Q",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "category": "d"
+        },
+        "percent": 50,
+        "group": "g"
+      },
+      {
+        "id": "W",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "category": "d"
+        },
+        "percent": 5
+      }
+    ],
+    "expected_total": 1500,
+    "expected_applied": [
+      "Q"
+    ],
+    "expected_rejected": {
+      "P": "exclusive_with:Q",
+      "W": "unit_conflict:Q"
+    },
+    "hand_working": "Q saves 500 on line b. P is in the same group as Q, so it cannot apply. W saves 50 on line b, which Q already uses. Best is Q alone. 2000 - 500 = 1500."
+  },
+  {
+    "name": "three_disjoint_rules_all_apply",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "b",
+        "category": "d",
+        "price": 2000
+      },
+      {
+        "sku": "e",
+        "category": "f",
+        "price": 3000
+      }
+    ],
+    "rules": [
+      {
+        "id": "pa",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "percent": 10
+      },
+      {
+        "id": "pb",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "b"
+        },
+        "percent": 10
+      },
+      {
+        "id": "pe",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "e"
+        },
+        "percent": 10
+      }
+    ],
+    "expected_total": 5400,
+    "expected_applied": [
+      "pa",
+      "pb",
+      "pe"
+    ],
+    "hand_working": "Each rule touches a different line, so they all stack. Savings 100 + 200 + 300 = 600. 6000 - 600 = 5400."
+  },
+  {
+    "name": "greedy_trap_three_lines",
+    "lines": [
+      {
+        "sku": "x",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "y",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "z",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "A",
+        "type": "buy_x_get_y",
+        "priority": 5,
+        "buy": {
+          "scope": {
+            "sku": "x"
+          },
+          "qty": 1
+        },
+        "get": {
+          "scope": {
+            "sku": "y"
+          },
+          "qty": 1
+        }
+      },
+      {
+        "id": "B",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "category": "c"
+        },
+        "percent": 40
+      },
+      {
+        "id": "C",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "z"
+        },
+        "percent": 45
+      }
+    ],
+    "expected_total": 1550,
+    "expected_applied": [
+      "A",
+      "C"
+    ],
+    "expected_rejected": {
+      "B": "unit_conflict:A"
+    },
+    "hand_working": "Greedy takes B first (saves 1200, all three lines). Best combo is A + C: A saves 1000 (free y), C saves 450 (on z). A + C = 1450 beats B's 1200. 3000 - 1450 = 1550."
+  },
+  {
+    "name": "tie_on_saving_priority_sum_wins",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "b",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "P",
+        "type": "fixed_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "amount": 100
+      },
+      {
+        "id": "Q",
+        "type": "fixed_off",
+        "priority": 5,
+        "scope": {
+          "sku": "b"
+        },
+        "amount": 100
+      },
+      {
+        "id": "R",
+        "type": "fixed_off",
+        "priority": 1,
+        "scope": {
+          "category": "c"
+        },
+        "amount": 100
+      }
+    ],
+    "expected_total": 1800,
+    "expected_applied": [
+      "P",
+      "Q"
+    ],
+    "expected_rejected": {
+      "R": "unit_conflict:P"
+    },
+    "hand_working": "P + Q saves 200 (priority sum 10). R saves 200 (100 per line, priority 1). Same saving, so higher priority sum wins. 2000 - 200 = 1800."
+  },
+  {
+    "name": "tie_on_saving_and_priority_rule_ids",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "b",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "rules": [
+      {
+        "id": "m",
+        "type": "fixed_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "amount": 100
+      },
+      {
+        "id": "n",
+        "type": "fixed_off",
+        "priority": 5,
+        "scope": {
+          "sku": "b"
+        },
+        "amount": 100
+      },
+      {
+        "id": "k",
+        "type": "fixed_off",
+        "priority": 10,
+        "scope": {
+          "category": "c"
+        },
+        "amount": 100
+      }
+    ],
+    "expected_total": 1800,
+    "expected_applied": [
+      "k"
+    ],
+    "expected_rejected": {
+      "m": "unit_conflict:k",
+      "n": "unit_conflict:k"
+    },
+    "hand_working": "m + n: saving 200, priority sum 10. k: saving 200, priority sum 10. Tie. Compare sorted rule IDs: (k) comes before (m, n). k wins. 2000 - 200 = 1800."
+  },
+  {
+    "name": "empty_cart",
+    "lines": [],
+    "rules": [
+      {
+        "id": "T",
+        "type": "order_threshold",
+        "priority": 5,
+        "min_subtotal": 0,
+        "amount": 100
+      }
+    ],
+    "expected_total": 0,
+    "expected_applied": [],
+    "expected_rejected": {
+      "T": "not_applicable"
+    },
+    "hand_working": "Empty cart. Subtotal 0, so the threshold rule saves nothing and does not apply. Total 0."
+  },
+  {
+    "name": "single_line_no_rules",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 700
+      }
+    ],
+    "rules": [],
+    "expected_total": 700,
+    "expected_applied": [],
+    "hand_working": "No rules, so the price is the item price: 700."
+  },
+  {
+    "name": "zero_price_item",
+    "lines": [
+      {
+        "sku": "free",
+        "category": "c",
+        "price": 0
+      }
+    ],
+    "rules": [
+      {
+        "id": "P",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "free"
+        },
+        "percent": 50
+      }
+    ],
+    "expected_total": 0,
+    "expected_applied": [],
+    "expected_rejected": {
+      "P": "not_applicable"
+    },
+    "hand_working": "Item costs 0, so 50% off saves 0 and the rule does not apply. Total 0."
+  },
+  {
+    "name": "blocked_rule_other_still_applies",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "b",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "blocked": [
+      "L"
+    ],
+    "rules": [
+      {
+        "id": "L",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "percent": 50
+      },
+      {
+        "id": "M",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "b"
+        },
+        "percent": 10
+      }
+    ],
+    "expected_total": 1900,
+    "expected_applied": [
+      "M"
+    ],
+    "expected_rejected": {
+      "L": "customer_limit_reached"
+    },
+    "hand_working": "L is blocked by the 30-day limit. M saves 10% of 1000 = 100. 2000 - 100 = 1900."
+  },
+  {
+    "name": "both_order_level_rules_higher_wins",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 1000
+      },
+      {
+        "sku": "b",
+        "category": "c",
+        "price": 1000
+      }
+    ],
+    "visit_count": 1,
+    "rules": [
+      {
+        "id": "T",
+        "type": "order_threshold",
+        "priority": 5,
+        "min_subtotal": 1000,
+        "amount": 100
+      },
+      {
+        "id": "N",
+        "type": "nth_visit",
+        "priority": 5,
+        "visit": 1,
+        "percent": 10
+      }
+    ],
+    "expected_total": 1800,
+    "expected_applied": [
+      "N"
+    ],
+    "expected_rejected": {
+      "T": "unit_conflict:N"
+    },
+    "hand_working": "Both apply to the whole cart. T saves 100 flat. N saves 10% of 2000 = 200. Both claim every line, so only one applies. N wins. 2000 - 200 = 1800."
+  },
+  {
+    "name": "four_line_spread_with_remainder",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 500
+      },
+      {
+        "sku": "b",
+        "category": "c",
+        "price": 500
+      },
+      {
+        "sku": "d",
+        "category": "c",
+        "price": 500
+      },
+      {
+        "sku": "e",
+        "category": "c",
+        "price": 500
+      }
+    ],
+    "rules": [
+      {
+        "id": "T",
+        "type": "order_threshold",
+        "priority": 5,
+        "min_subtotal": 2000,
+        "amount": 999
+      }
+    ],
+    "expected_total": 1001,
+    "expected_applied": [
+      "T"
+    ],
+    "expected_line_finals": [
+      251,
+      250,
+      250,
+      250
+    ],
+    "hand_working": "Saving 999 over four equal lines. 999/4 = 249 remainder 3. The 3 extra units go to the last three lines by tie-break. Shares 249,250,250,250. Finals 251,250,250,250. Total 2000 - 999 = 1001."
+  },
+  {
+    "name": "percent_rounding_two_lines",
+    "lines": [
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 199
+      },
+      {
+        "sku": "a",
+        "category": "c",
+        "price": 101
+      }
+    ],
+    "rules": [
+      {
+        "id": "P",
+        "type": "percent_off",
+        "priority": 5,
+        "scope": {
+          "sku": "a"
+        },
+        "percent": 15
+      }
+    ],
+    "expected_total": 256,
+    "expected_applied": [
+      "P"
+    ],
+    "expected_line_finals": [
+      170,
+      86
+    ],
+    "hand_working": "199 x 15% = 29.85, floor 29. 101 x 15% = 15.15, floor 15. Total saving 44. 300 - 44 = 256."
+  }
+]
