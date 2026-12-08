@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 .env
 *.log
+.pytest_cache/
+.hypothesis/
+.pytest_cache/
+.hypothesis/
