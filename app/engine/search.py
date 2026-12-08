@@ -1,17 +1,25 @@
-"""Exact search for the best compatible set of applications.
+"""Exact search for the best compatible set of applications, with a node cap.
 
-Branch-and-bound over applications. Two applications are compatible when
-they claim no common line unit and do not share an exclusivity group.
+Two applications are compatible when they claim no common line unit and do
+not share an exclusivity group.
 
 Ranking, best first:
   1. largest total saving
   2. highest total priority
   3. lexicographically smallest sorted rule IDs
 
-Candidates are explored in a fixed order (priority desc, rule ID asc), so
-the same input always gives the same answer.
+Candidates are explored best-saving first. A branch is pruned only when even
+taking every remaining candidate cannot reach the best saving found so far.
+The test is strict, so ties are still explored and the tie-break applies.
+The bound is a precomputed suffix sum, so each node costs O(1).
+
+When the node cap is reached the search stops and returns the best
+combination found so far with truncated=True. The total may then be
+non-optimal, and the trace reports it.
 """
 from dataclasses import dataclass
+
+DEFAULT_NODE_CAP = 50_000
 
 
 @dataclass
@@ -27,9 +35,14 @@ def _compatible(app, used_units, used_groups):
     return used_units.isdisjoint(app.units)
 
 
-def best_combination(apps, node_cap=200_000):
-    cands = sorted(apps, key=lambda a: (-a.priority, a.rule_id))
+def best_combination(apps, node_cap=DEFAULT_NODE_CAP):
+    cands = sorted(apps, key=lambda a: (-a.saving, -a.priority, a.rule_id))
     n = len(cands)
+    # suffix[i] = total saving of cands[i:], an upper bound on what is left.
+    suffix = [0] * (n + 1)
+    for i in range(n - 1, -1, -1):
+        suffix[i] = suffix[i + 1] + cands[i].saving
+
     best = {"key": (0, 0, ()), "chosen": []}
     nodes = [0]
     truncated = [False]
@@ -50,12 +63,7 @@ def best_combination(apps, node_cap=200_000):
                 best["chosen"] = list(chosen)
             return
 
-        best_saving = -best["key"][0]
-        # Optimistic bound: everything still compatible with what is chosen.
-        bound = saving + sum(
-            a.saving for a in cands[i:] if _compatible(a, used_units, used_groups)
-        )
-        if bound < best_saving:
+        if saving + suffix[i] < -best["key"][0]:
             return
 
         a = cands[i]
