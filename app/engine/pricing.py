@@ -4,10 +4,10 @@ The trace (applied, rejected, reasons) is built here, so the output of a
 quote is everything needed to explain it later.
 """
 from app.engine.rules import Line, build_application, validate_rule
-from app.engine.search import best_combination
+from app.engine.search import DEFAULT_NODE_CAP, best_combination
 
 
-def price_cart(lines_in, rules, visit_count=0, blocked_rule_ids=(), version=0, node_cap=200_000):
+def price_cart(lines_in, rules, visit_count=0, blocked_rule_ids=(), version=0, node_cap=DEFAULT_NODE_CAP):
     lines = []
     for i, raw in enumerate(lines_in):
         price = raw["price"]
