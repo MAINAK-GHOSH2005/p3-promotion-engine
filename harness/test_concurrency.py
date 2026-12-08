@@ -16,9 +16,16 @@ pytestmark = pytest.mark.skipif(len(URLS) < 2, reason="set REPLICA_URLS to two r
 def test_exactly_one_winner_across_replicas():
     customer, offer = f"cust-{uuid.uuid4()}", "WELCOME10"
     with httpx.Client(timeout=30, limits=httpx.Limits(max_connections=200)) as client:
+        v = client.post(f"{URLS[0]}/rule-sets", json={"rules": []})
+        assert v.status_code == 200, v.text
+        client.post(f"{URLS[0]}/rule-sets/{v.json()['version']}/publish").raise_for_status()
+        q = client.post(f"{URLS[0]}/quotes", json={"lines": []})
+        assert q.status_code == 200, q.text
+        quote_id = q.json()["quote_id"]
+
         def attempt(i):
             r = client.post(
-                f"{URLS[i % 2]}/claims/hold",
+                f"{URLS[i % 2]}/quotes/{quote_id}/redeem",
                 json={"customer_id": customer, "offer_id": offer},
             )
             return r.status_code

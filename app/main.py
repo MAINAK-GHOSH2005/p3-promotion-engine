@@ -29,10 +29,9 @@ class QuoteIn(BaseModel):
     visit_count: int = 0
 
 
-class HoldIn(BaseModel):
+class RedeemIn(BaseModel):
     customer_id: str
     offer_id: str
-    quote_id: uuid.UUID | None = None
 
 
 @app.get("/health")
@@ -40,8 +39,8 @@ def health():
     return {"ok": True}
 
 
-@app.post("/versions")
-def create_version(body: RulesIn):
+@app.post("/rule-sets")
+def create_rule_set(body: RulesIn):
     with connect() as conn:
         try:
             return {"version": versions.create_version(conn, body.rules)}
@@ -49,7 +48,7 @@ def create_version(body: RulesIn):
             raise HTTPException(422, str(e))
 
 
-@app.post("/versions/{version}/publish")
+@app.post("/rule-sets/{version}/publish")
 def publish(version: int):
     with connect() as conn:
         try:
@@ -57,12 +56,6 @@ def publish(version: int):
         except KeyError as e:
             raise HTTPException(404, str(e))
     return {"active": version}
-
-
-@app.get("/versions/active")
-def active():
-    with connect() as conn:
-        return {"version": versions.active_version(conn)}
 
 
 @app.post("/quotes")
@@ -86,26 +79,28 @@ def replay(quote_id: uuid.UUID):
     return out
 
 
-@app.post("/claims/hold")
-def hold(body: HoldIn):
+@app.post("/quotes/{quote_id}/redeem")
+def redeem(quote_id: uuid.UUID, body: RedeemIn):
     with connect() as conn:
-        cid = claims.hold(conn, body.customer_id, body.offer_id, body.quote_id)
-    if cid is None:
-        raise HTTPException(409, "offer already claimed")
-    return {"claim_id": str(cid)}
+        if conn.execute("SELECT 1 FROM quote WHERE id = %s", (quote_id,)).fetchone() is None:
+            raise HTTPException(404, "unknown quote")
+        order_id = claims.hold(conn, body.customer_id, body.offer_id, quote_id)
+    if order_id is None:
+        raise HTTPException(409, "customer_limit_reached")
+    return {"order_id": str(order_id)}
 
 
-@app.post("/claims/{claim_id}/confirm")
-def confirm(claim_id: uuid.UUID):
+@app.post("/orders/{order_id}/confirm")
+def confirm(order_id: uuid.UUID):
     with connect() as conn:
-        if not claims.confirm(conn, claim_id):
+        if not claims.confirm(conn, order_id):
             raise HTTPException(409, "hold expired or not found")
     return {"status": "CONFIRMED"}
 
 
-@app.post("/claims/{claim_id}/release")
-def release(claim_id: uuid.UUID):
+@app.post("/orders/{order_id}/abandon")
+def abandon(order_id: uuid.UUID):
     with connect() as conn:
-        if not claims.release(conn, claim_id):
+        if not claims.release(conn, order_id):
             raise HTTPException(409, "not a live hold")
     return {"status": "RELEASED"}
